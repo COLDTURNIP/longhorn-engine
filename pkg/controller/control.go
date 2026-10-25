@@ -13,15 +13,19 @@ import (
 	"github.com/sirupsen/logrus"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
+
 	"k8s.io/mount-utils"
 
+	"github.com/longhorn/types/pkg/generated/enginerpc"
+
 	lhexec "github.com/longhorn/go-common-libs/exec"
+	lhnet "github.com/longhorn/go-common-libs/net"
 	lhns "github.com/longhorn/go-common-libs/ns"
 	lhutils "github.com/longhorn/go-common-libs/utils"
-	"github.com/longhorn/types/pkg/generated/enginerpc"
 
 	"github.com/longhorn/longhorn-engine/pkg/types"
 	"github.com/longhorn/longhorn-engine/pkg/util"
+
 	diskutil "github.com/longhorn/longhorn-engine/pkg/util/disk"
 )
 
@@ -36,6 +40,7 @@ type Controller struct {
 	frontend                  types.Frontend
 	isUpgrade                 bool
 	iscsiTargetRequestTimeout time.Duration
+	ipFamily                  lhnet.IPFamily
 	sharedTimeouts            *util.SharedTimeouts
 	DataServerProtocol        types.DataServerProtocol
 
@@ -90,6 +95,18 @@ func NewController(name string, factory types.BackendFactory, frontend types.Fro
 	salvageRequested, unmapMarkSnapChainRemoved bool, iscsiTargetRequestTimeout, engineReplicaTimeoutShort,
 	engineReplicaTimeoutLong time.Duration, dataServerProtocol types.DataServerProtocol, fileSyncHTTPClientTimeout,
 	snapshotMaxCount int, snapshotMaxSize int64, rebuildSyncConcurrentLimit int) *Controller {
+	return NewControllerWithIPFamily(name, factory, frontend, isUpgrade, disableRevCounter,
+		salvageRequested, unmapMarkSnapChainRemoved, iscsiTargetRequestTimeout, engineReplicaTimeoutShort,
+		engineReplicaTimeoutLong, dataServerProtocol, fileSyncHTTPClientTimeout,
+		snapshotMaxCount, snapshotMaxSize, rebuildSyncConcurrentLimit, lhnet.IPFamilyUnspecified)
+}
+
+// NewControllerWithIPFamily retains the family for frontend re-creation as well
+// as startup, including live upgrade. NewController keeps its original signature.
+func NewControllerWithIPFamily(name string, factory types.BackendFactory, frontend types.Frontend, isUpgrade, disableRevCounter,
+	salvageRequested, unmapMarkSnapChainRemoved bool, iscsiTargetRequestTimeout, engineReplicaTimeoutShort,
+	engineReplicaTimeoutLong time.Duration, dataServerProtocol types.DataServerProtocol, fileSyncHTTPClientTimeout,
+	snapshotMaxCount int, snapshotMaxSize int64, rebuildSyncConcurrentLimit int, family lhnet.IPFamily) *Controller {
 	c := &Controller{
 		factory:       factory,
 		VolumeName:    name,
@@ -107,6 +124,7 @@ func NewController(name string, factory types.BackendFactory, frontend types.Fro
 		rebuildSyncConcurrentLimit: rebuildSyncConcurrentLimit,
 
 		iscsiTargetRequestTimeout: iscsiTargetRequestTimeout,
+		ipFamily:                  family,
 		sharedTimeouts:            util.NewSharedTimeouts(engineReplicaTimeoutShort, engineReplicaTimeoutLong),
 		DataServerProtocol:        dataServerProtocol,
 
@@ -678,7 +696,7 @@ func (c *Controller) StartFrontend(frontend string) (err error) {
 		}
 	}
 
-	f, err := NewFrontend(frontend, c.iscsiTargetRequestTimeout)
+	f, err := NewFrontendWithIPFamily(frontend, c.iscsiTargetRequestTimeout, c.ipFamily)
 	if err != nil {
 		return errors.Wrapf(err, "failed to find frontend: %s", frontend)
 	}

@@ -4,12 +4,15 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/sirupsen/logrus"
+
+	lhnet "github.com/longhorn/go-common-libs/net"
 	devtypes "github.com/longhorn/go-iscsi-helper/types"
+
 	"github.com/longhorn/longhorn-engine/pkg/frontend/rest"
 	"github.com/longhorn/longhorn-engine/pkg/frontend/socket"
 	"github.com/longhorn/longhorn-engine/pkg/frontend/tgt"
 	"github.com/longhorn/longhorn-engine/pkg/types"
-	"github.com/sirupsen/logrus"
 )
 
 const (
@@ -26,15 +29,21 @@ const (
 )
 
 func NewFrontend(frontendType string, iscsiTargetRequestTimeout time.Duration) (types.Frontend, error) {
+	return NewFrontendWithIPFamily(frontendType, iscsiTargetRequestTimeout, lhnet.IPFamilyUnspecified)
+}
+
+// NewFrontendWithIPFamily configures new tgt attachments. Other frontends do
+// not use an iSCSI portal and ignore the family.
+func NewFrontendWithIPFamily(frontendType string, iscsiTargetRequestTimeout time.Duration, family lhnet.IPFamily) (types.Frontend, error) {
 	switch frontendType {
 	case "rest":
 		return rest.New(), nil
 	case "socket":
 		return socket.New(), nil
 	case devtypes.FrontendTGTBlockDev:
-		return tgt.New(devtypes.FrontendTGTBlockDev, defaultScsiTimeout, defaultIscsiAbortTimeout, iscsiTargetRequestTimeout), nil
+		return tgt.NewWithIPFamily(devtypes.FrontendTGTBlockDev, defaultScsiTimeout, defaultIscsiAbortTimeout, iscsiTargetRequestTimeout, family), nil
 	case devtypes.FrontendTGTISCSI:
-		return tgt.New(devtypes.FrontendTGTISCSI, defaultScsiTimeout, defaultIscsiAbortTimeout, iscsiTargetRequestTimeout), nil
+		return tgt.NewWithIPFamily(devtypes.FrontendTGTISCSI, defaultScsiTimeout, defaultIscsiAbortTimeout, iscsiTargetRequestTimeout, family), nil
 	default:
 		return nil, fmt.Errorf("unsupported frontend type: %v", frontendType)
 	}
@@ -53,9 +62,9 @@ func DetermineIscsiTargetRequestTimeout(engineReplicaTimeoutLong time.Duration) 
 	// https://github.com/longhorn/longhorn/issues/8572#issuecomment-3226825317
 	// The formula is derived from:
 	// ```
-	// queue_depth × (2 × engine-replica-timeout) + additional buffer timeout
+	// queue_depth * (2 * engine-replica-timeout) + additional buffer timeout
 	// ```
-	// 2 × engine-replica-timeout is engineReplicaTimeoutLong
+	// 2 * engine-replica-timeout is engineReplicaTimeoutLong
 	// queue_depth is SCSI queue depth, which is 32 by default
 	return engineReplicaTimeoutLong*defaultScsiQueueDepth + additionalBufferTimeout
 }
