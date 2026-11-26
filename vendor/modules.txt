@@ -387,7 +387,7 @@ github.com/longhorn/go-common-libs/sync
 github.com/longhorn/go-common-libs/sys
 github.com/longhorn/go-common-libs/types
 github.com/longhorn/go-common-libs/utils
-# github.com/longhorn/go-iscsi-helper v0.0.0-20261111091915-a9bc4284e8cf
+# github.com/longhorn/go-iscsi-helper v0.0.0-20261111091915-a9bc4284e8cf => github.com/COLDTURNIP/longhorn-go-iscsi-helper v0.0.0-20261126130006-a480d219b2da
 ## explicit; go 1.25.10
 github.com/longhorn/go-iscsi-helper/iscsi
 github.com/longhorn/go-iscsi-helper/iscsidev
@@ -706,3 +706,4 @@ k8s.io/utils/keymutex
 ## explicit; go 1.23
 sigs.k8s.io/json
 sigs.k8s.io/json/internal/golang/encoding/json
+# github.com/longhorn/go-iscsi-helper => github.com/COLDTURNIP/longhorn-go-iscsi-helper v0.0.0-20261126130006-a480d219b2da
