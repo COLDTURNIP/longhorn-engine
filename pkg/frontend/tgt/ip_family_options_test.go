@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/longhorn/go-iscsi-helper/iscsidev"
 	"github.com/longhorn/go-iscsi-helper/longhorndev"
 
 	lhnet "github.com/longhorn/go-common-libs/net"
@@ -27,7 +28,7 @@ func TestTgtIPFamilyDeviceOptions(t *testing.T) {
 				t.Fatal(err)
 			}
 			creator := &longhorndev.LonghornDeviceCreator{}
-			want, err := creator.NewDeviceWithOptions("volume", 4096, frontend, 60, 15, 542, longhorndev.DeviceOptions{IPFamily: family})
+			want, err := creator.NewDeviceWithOptions("volume", 4096, frontend, 60, 15, 542, iscsidev.DeviceOptions{IPFamily: family})
 			if err != nil || !reflect.DeepEqual(dev, want) {
 				t.Fatalf("tgt lost helper device options for %q: %v", family, err)
 			}

@@ -7,6 +7,7 @@ import (
 
 	"github.com/sirupsen/logrus"
 
+	"github.com/longhorn/go-iscsi-helper/iscsidev"
 	"github.com/longhorn/go-iscsi-helper/longhorndev"
 
 	lhnet "github.com/longhorn/go-common-libs/net"
@@ -31,7 +32,7 @@ type Tgt struct {
 	scsiTimeout               time.Duration
 	iscsiAbortTimeout         time.Duration
 	iscsiTargetRequestTimeout time.Duration
-	deviceOptions             longhorndev.DeviceOptions
+	deviceOptions             iscsidev.DeviceOptions
 }
 
 func New(frontendName string, scsiTimeout, iscsiAbortTimeout, iscsiTargetRequestTimeout time.Duration) types.Frontend {
@@ -47,7 +48,7 @@ func NewWithIPFamily(frontendName string, scsiTimeout, iscsiAbortTimeout, iscsiT
 		scsiTimeout:               scsiTimeout,
 		iscsiAbortTimeout:         iscsiAbortTimeout,
 		iscsiTargetRequestTimeout: iscsiTargetRequestTimeout,
-		deviceOptions:             longhorndev.DeviceOptions{IPFamily: family},
+		deviceOptions:             iscsidev.DeviceOptions{IPFamily: family},
 	}
 	t.isUp.Store(false)
 	return t
