@@ -12,8 +12,10 @@ github.com/Azure/azure-sdk-for-go/sdk/storage/internal v0.1.0 h1:X/bTwe0qpvmvPPu
 github.com/Azure/azure-sdk-for-go/sdk/storage/internal v0.1.0/go.mod h1:+kX7ahyFelQ42F3RScM2CFgHJljp0phc/FieKLYVpFI=
 github.com/AzureAD/microsoft-authentication-library-for-go v1.8.0 h1:Nljr4q1GRA/5vCrMONS+g4u4LRHNgOXVSh3O43J2CnI=
 github.com/AzureAD/microsoft-authentication-library-for-go v1.8.0/go.mod h1:Y33QHnf0FfdVewFFISOGe20mkZbxX4H839o955/PoeI=
-github.com/COLDTURNIP/longhorn-go-iscsi-helper v0.0.0-20261208141320-1dff30319e29 h1:7beuL9VwL/Gv1mEPljrg1EhCsDvIgq7DSJC9gLnwHYI=
-github.com/COLDTURNIP/longhorn-go-iscsi-helper v0.0.0-20261208141320-1dff30319e29/go.mod h1:3BEiRrrNXUWmHxuiw+ZPkDFja5OVBm1n8BYidb2hQYs=
+github.com/COLDTURNIP/longhorn-go-common-libs v0.0.0-20261209022845-5cf7487deb4e h1:SqTqk0ozF6qOpIb3WKmvX0KhF75HIouz2YxeYryhmWM=
+github.com/COLDTURNIP/longhorn-go-common-libs v0.0.0-20261209022845-5cf7487deb4e/go.mod h1:qBOb4jVFw+OwVX7crD9N0Aa+iFtrfk+ZaKJyFpe9FNQ=
+github.com/COLDTURNIP/longhorn-go-iscsi-helper v0.0.0-20261209024117-d2d340d78d74 h1:HCDf+pVpRqIJQxDpjqC9GrpjDBphM5jtWbxeULNeFVk=
+github.com/COLDTURNIP/longhorn-go-iscsi-helper v0.0.0-20261209024117-d2d340d78d74/go.mod h1:uhB0YnPrU33+g6qLj0d1a63VLQwMbu5hRVPay6WES18=
 github.com/andybalholm/brotli v1.2.2 h1:HzTuoo2ErYQqf5qvcJInB8uvqSVxRttzkFexPWtnceM=
 github.com/andybalholm/brotli v1.2.2/go.mod h1:rzTDkvFWvIrjDXZHkuS16NPggd91W3kUSvPlQ1pLaKY=
 github.com/apache/arrow-go/v18 v18.7.0 h1:Vw/i+cJyebUofT7JlqFpe65LrmwxULn166jjwStM4HY=
@@ -139,8 +141,6 @@ github.com/kylelemons/godebug v1.1.0 h1:RPNrshWIDI6G2gRW9EHilWtl7Z6Sb1BR0xunSBf0
 github.com/kylelemons/godebug v1.1.0/go.mod h1:9/0rRGxNHcop5bhtWyNeEfOS8JIWk580+fNqagV/RAw=
 github.com/longhorn/backupstore v0.0.0-20261126014319-1a59e1ebb9d9 h1:emWuiCpUcHWwOnnCMFSWcksKuga5PXgNbuudp9z/R8s=
 github.com/longhorn/backupstore v0.0.0-20261126014319-1a59e1ebb9d9/go.mod h1:+9Rq12i6DY3iMnwMIVMV3/iaqd6+36bxVQZGeeduXQM=
-github.com/longhorn/go-common-libs v0.0.0-20261114062950-d3ec8b4403d1 h1:NfKFCNFsGaeyAZDlE2cVpEw2wY3khV9MDGhf66iSskw=
-github.com/longhorn/go-common-libs v0.0.0-20261114062950-d3ec8b4403d1/go.mod h1:Jfdw0VI/E9V3O2OwZ/IE2BPOLpkvANi9oz+VSMTyv60=
 github.com/longhorn/sparse-tools v0.0.0-20261022004111-a7caacc40965 h1:082mjqY6STBnO4SEN7DBG+NubfUeyMlgwEQhOxC6T1o=
 github.com/longhorn/sparse-tools v0.0.0-20261022004111-a7caacc40965/go.mod h1:d8l9nyC8No3PIfYHwZunnBj88y5M4sDM+h6uZyTtaNk=
 github.com/longhorn/types v0.0.0-20261030035820-c6ac902022cf h1:yY4WuDKME+/QCn2YL+k32A+z0jQl0GClYQUOdGH5NZk=

@@ -325,6 +325,85 @@ func GetIPForPodByNetworkAndFamily(family IPFamily) (ip string, err error) {
 	)
 }
 
+// GetIPForPodNetworkByFamily returns an address of the requested family on
+// the pod network interface, which is the interface that holds POD_IP. It
+// never selects an address on the storage network interface or on another
+// interface. Use it for a client that cannot reach the pod-local storage
+// network, such as an initiator in the host network namespace.
+//
+// The family must be IPFamilyIPv4 or IPFamilyIPv6, and POD_IP must be set. If
+// POD_IP is of the requested family, it is returned in canonical form.
+// Otherwise, the first usable address of the family on the POD_IP interface
+// is returned. An interface whose addresses cannot be read is logged and
+// skipped.
+func GetIPForPodNetworkByFamily(family IPFamily) (string, error) {
+	return getIPForPodNetworkByFamily(family, os.Getenv(EnvPodIP), net.Interfaces, func(iface net.Interface) ([]net.Addr, error) {
+		return iface.Addrs()
+	})
+}
+
+// getIPForPodNetworkByFamily is the testable implementation of
+// GetIPForPodNetworkByFamily.
+func getIPForPodNetworkByFamily(family IPFamily, podIP string,
+	listInterfaces func() ([]net.Interface, error),
+	listAddrs func(net.Interface) ([]net.Addr, error)) (string, error) {
+	if family != IPFamilyIPv4 && family != IPFamilyIPv6 {
+		return "", errors.Errorf("invalid explicit IP family %q", family)
+	}
+	if podIP == "" {
+		return "", errors.Errorf("cannot select %s address without %s", family, EnvPodIP)
+	}
+	parsedPodIP := net.ParseIP(podIP)
+	if !IsUsableIPForFamily(parsedPodIP, IPFamilyUnspecified) {
+		return "", errors.Errorf("invalid %s %q", EnvPodIP, podIP)
+	}
+
+	// Find the interface also when POD_IP has the requested family. This
+	// makes sure that POD_IP is on the pod network and not on the storage
+	// network interface.
+	ifaceName, addrs, err := findPodNetworkInterface(parsedPodIP, listInterfaces, listAddrs)
+	if err != nil {
+		return "", err
+	}
+	if IsUsableIPForFamily(parsedPodIP, family) {
+		return parsedPodIP.String(), nil
+	}
+	if ip := getLocalIPFromAddrsByFamily(addrs, family); ip != "" {
+		return ip, nil
+	}
+	return "", errors.Errorf("no usable %s address on %s interface %s (%s)", family, EnvPodIP, ifaceName, podIP)
+}
+
+// findPodNetworkInterface returns the name and the addresses of the interface
+// that holds podIP. It never reads the addresses of the storage network
+// interface. It logs and skips an interface whose addresses it cannot read.
+func findPodNetworkInterface(podIP net.IP,
+	listInterfaces func() ([]net.Interface, error),
+	listAddrs func(net.Interface) ([]net.Addr, error)) (string, []net.Addr, error) {
+	interfaces, err := listInterfaces()
+	if err != nil {
+		return "", nil, errors.Wrap(err, "failed to list network interfaces")
+	}
+
+	for _, iface := range interfaces {
+		if iface.Name == StorageNetworkInterface {
+			continue
+		}
+		addrs, err := listAddrs(iface)
+		if err != nil {
+			logrus.WithError(err).Warnf("Skipping interface %s: failed to list its addresses", iface.Name)
+			continue
+		}
+		for _, addr := range addrs {
+			if podIP.Equal(getIPFromAddr(addr)) {
+				return iface.Name, addrs, nil
+			}
+		}
+	}
+
+	return "", nil, errors.Errorf("cannot find pod-network interface holding %s %q", EnvPodIP, podIP.String())
+}
+
 // IsUsableIPForFamily reports whether ip is a global-unicast address in the
 // requested family.
 func IsUsableIPForFamily(ip net.IP, family IPFamily) bool {

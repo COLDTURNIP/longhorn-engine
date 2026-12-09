@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"net"
 	"os"
-	"slices"
 
 	"strings"
 	"time"
@@ -40,97 +39,13 @@ func GetIPToHost() (string, error) {
 // GetIPToHostByFamily selects a V1 frontend address on the interface holding
 // POD_IP, never the Multus storage interface. Unspecified returns GetIPToHost's
 // exact primary address or host default IP for standalone callers. Explicit
-// families require POD_IP and fail rather than selecting an address on another
-// interface.
+// families use lhnet.GetIPForPodNetworkByFamily: they require POD_IP and fail
+// rather than selecting an address on another interface.
 func GetIPToHostByFamily(family lhnet.IPFamily) (string, error) {
 	if family == lhnet.IPFamilyUnspecified {
 		return GetIPToHost()
 	}
-	return getIPToHostByFamily(family, os.Getenv(lhnet.EnvPodIP), net.Interfaces,
-		func(iface net.Interface) ([]net.Addr, error) { return iface.Addrs() })
-}
-
-func getIPToHostByFamily(family lhnet.IPFamily, podIP string, interfaces func() ([]net.Interface, error),
-	interfaceAddrs func(net.Interface) ([]net.Addr, error)) (string, error) {
-	parsedPodIP, err := parseExplicitFamilyPodIP(family, podIP)
-	if err != nil {
-		return "", err
-	}
-
-	iface, addrs, err := findPodInterface(parsedPodIP, interfaces, interfaceAddrs)
-	if err != nil {
-		return "", err
-	}
-	if lhnet.IsUsableIPForFamily(parsedPodIP, family) {
-		// Keep the portal canonical, as getIPToHost does.
-		return parsedPodIP.String(), nil
-	}
-	if ip := firstUsableIP(addrs, family); ip != nil {
-		return ip.String(), nil
-	}
-	return "", fmt.Errorf("no usable %s address on POD_IP interface %s (%s)", family, iface.Name, podIP)
-}
-
-// parseExplicitFamilyPodIP checks the explicit family and returns the parsed
-// POD_IP.
-func parseExplicitFamilyPodIP(family lhnet.IPFamily, podIP string) (net.IP, error) {
-	if family != lhnet.IPFamilyIPv4 && family != lhnet.IPFamilyIPv6 {
-		return nil, fmt.Errorf("invalid explicit IP family %q", family)
-	}
-	if podIP == "" {
-		return nil, fmt.Errorf("cannot select %s address without POD_IP", family)
-	}
-	parsedPodIP := net.ParseIP(podIP)
-	if !lhnet.IsUsableIPForFamily(parsedPodIP, lhnet.IPFamilyUnspecified) {
-		return nil, fmt.Errorf("invalid POD_IP %q", podIP)
-	}
-	return parsedPodIP, nil
-}
-
-// findPodInterface returns the interface that holds podIP and its addresses.
-// It never reads the addresses of the storage network interface. It skips an
-// interface whose addresses it cannot read.
-func findPodInterface(podIP net.IP, interfaces func() ([]net.Interface, error),
-	interfaceAddrs func(net.Interface) ([]net.Addr, error)) (net.Interface, []net.Addr, error) {
-	ifaces, err := interfaces()
-	if err != nil {
-		return net.Interface{}, nil, err
-	}
-	for _, iface := range ifaces {
-		if iface.Name == lhnet.StorageNetworkInterface {
-			continue
-		}
-		addrs, err := interfaceAddrs(iface)
-		if err != nil {
-			logrus.WithError(err).Warnf("Skipping interface %s: cannot get its addresses", iface.Name)
-			continue
-		}
-		if slices.ContainsFunc(addrs, func(addr net.Addr) bool { return podIP.Equal(getInterfaceIP(addr)) }) {
-			return iface, addrs, nil
-		}
-	}
-	return net.Interface{}, nil, fmt.Errorf("cannot find pod-network interface holding POD_IP %q", podIP.String())
-}
-
-// firstUsableIP returns the first usable address of the family, or nil.
-func firstUsableIP(addrs []net.Addr, family lhnet.IPFamily) net.IP {
-	for _, addr := range addrs {
-		if ip := getInterfaceIP(addr); lhnet.IsUsableIPForFamily(ip, family) {
-			return ip
-		}
-	}
-	return nil
-}
-
-func getInterfaceIP(addr net.Addr) net.IP {
-	switch addr := addr.(type) {
-	case *net.IPNet:
-		return addr.IP
-	case *net.IPAddr:
-		return addr.IP
-	default:
-		return nil
-	}
+	return lhnet.GetIPForPodNetworkByFamily(family)
 }
 
 func getIPToHost(podIP string, getDefaultIP func() (string, error)) (string, error) {
