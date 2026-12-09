@@ -373,7 +373,7 @@ github.com/longhorn/backupstore/systembackup
 github.com/longhorn/backupstore/types
 github.com/longhorn/backupstore/util
 github.com/longhorn/backupstore/vfs
-# github.com/longhorn/go-common-libs v0.0.0-20261114062950-d3ec8b4403d1 => github.com/COLDTURNIP/longhorn-go-common-libs v0.0.0-20261209022845-5cf7487deb4e
+# github.com/longhorn/go-common-libs v0.0.0-20261114062950-d3ec8b4403d1 => github.com/COLDTURNIP/longhorn-go-common-libs v0.0.0-20261209033318-ed7c3e895020
 ## explicit; go 1.26.0
 github.com/longhorn/go-common-libs/backingimage
 github.com/longhorn/go-common-libs/backup
@@ -387,7 +387,7 @@ github.com/longhorn/go-common-libs/sync
 github.com/longhorn/go-common-libs/sys
 github.com/longhorn/go-common-libs/types
 github.com/longhorn/go-common-libs/utils
-# github.com/longhorn/go-iscsi-helper v0.0.0-20261111091915-a9bc4284e8cf => github.com/COLDTURNIP/longhorn-go-iscsi-helper v0.0.0-20261209024117-d2d340d78d74
+# github.com/longhorn/go-iscsi-helper v0.0.0-20261111091915-a9bc4284e8cf => github.com/COLDTURNIP/longhorn-go-iscsi-helper v0.0.0-20261209033655-2cb262142799
 ## explicit; go 1.26.0
 github.com/longhorn/go-iscsi-helper/iscsi
 github.com/longhorn/go-iscsi-helper/iscsidev
@@ -706,5 +706,5 @@ k8s.io/utils/keymutex
 ## explicit; go 1.23
 sigs.k8s.io/json
 sigs.k8s.io/json/internal/golang/encoding/json
-# github.com/longhorn/go-iscsi-helper => github.com/COLDTURNIP/longhorn-go-iscsi-helper v0.0.0-20261209024117-d2d340d78d74
-# github.com/longhorn/go-common-libs => github.com/COLDTURNIP/longhorn-go-common-libs v0.0.0-20261209022845-5cf7487deb4e
+# github.com/longhorn/go-iscsi-helper => github.com/COLDTURNIP/longhorn-go-iscsi-helper v0.0.0-20261209033655-2cb262142799
+# github.com/longhorn/go-common-libs => github.com/COLDTURNIP/longhorn-go-common-libs v0.0.0-20261209033318-ed7c3e895020
