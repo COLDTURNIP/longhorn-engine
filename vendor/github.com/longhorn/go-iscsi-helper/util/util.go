@@ -39,13 +39,13 @@ func GetIPToHost() (string, error) {
 // GetIPToHostByFamily selects a V1 frontend address on the interface holding
 // POD_IP, never the Multus storage interface. Unspecified returns GetIPToHost's
 // exact primary address or host default IP for standalone callers. Explicit
-// families use lhnet.GetIPForPodNetworkByFamily: they require POD_IP and fail
-// rather than selecting an address on another interface.
+// families use lhnet.GetClusterNetworkIPByFamily: they require POD_IP and
+// fail rather than selecting an address on another interface.
 func GetIPToHostByFamily(family lhnet.IPFamily) (string, error) {
 	if family == lhnet.IPFamilyUnspecified {
 		return GetIPToHost()
 	}
-	return lhnet.GetIPForPodNetworkByFamily(family)
+	return lhnet.GetClusterNetworkIPByFamily(family)
 }
 
 func getIPToHost(podIP string, getDefaultIP func() (string, error)) (string, error) {

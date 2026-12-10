@@ -155,7 +155,7 @@ func getInterfaceNameByIPWithHooks(
 	for _, iface := range interfaces {
 		addrs, err := addrsFunc(iface)
 		if err != nil {
-			// One unreadable interface must not stop the search.
+			// The IP may be on another interface, so keep searching.
 			logrus.WithError(err).Warnf("Skipping interface %s: failed to list its addresses", iface.Name)
 			continue
 		}
@@ -250,8 +250,9 @@ func getIPForPod(family IPFamily, podIP string,
 }
 
 // getIPForPodNetwork selects the pod IP of the requested family on the pod
-// network, which is the interface that holds the primary POD_IP. It does not
-// use the storage network interface.
+// network, which is the interface that holds POD_IP. It does not return a
+// storage network address, because the storage network interface is a
+// secondary interface and so does not hold POD_IP.
 func getIPForPodNetwork(family IPFamily, podIP string,
 	interfaceAddrs func(string) ([]net.Addr, error),
 	interfaceNameByIP func(net.IP) (string, error)) (string, error) {
@@ -260,10 +261,8 @@ func getIPForPodNetwork(family IPFamily, podIP string,
 		return "", errors.Errorf("invalid %s %q", EnvPodIP, podIP)
 	}
 
-	// The primary POD_IP is authoritative when its family satisfies the
-	// request, so no primary-interface lookup is needed. Only an explicit
-	// request for the other family needs alternate addresses from that
-	// primary interface.
+	// If POD_IP already belongs to the requested family, return it without
+	// looking up network interfaces.
 	if IsUsableIPForFamily(parsedPodIP, family) {
 		return parsedPodIP.String(), nil
 	}
@@ -272,14 +271,15 @@ func getIPForPodNetwork(family IPFamily, podIP string,
 	if err != nil {
 		return "", err
 	}
-	if interfaceName != "" {
-		interfaceAddrsForPodIP, err := interfaceAddrs(interfaceName)
-		if err != nil {
-			return "", err
-		}
-		if ip := getLocalIPFromAddrsByFamily(interfaceAddrsForPodIP, family); ip != "" {
-			return ip, nil
-		}
+	if interfaceName == "" {
+		return "", fmt.Errorf("pod IP %q is not on any network interface", podIP)
+	}
+	interfaceAddrsForPodIP, err := interfaceAddrs(interfaceName)
+	if err != nil {
+		return "", err
+	}
+	if ip := getLocalIPFromAddrsByFamily(interfaceAddrsForPodIP, family); ip != "" {
+		return ip, nil
 	}
 
 	return "", fmt.Errorf("no usable %s address found on pod network for pod IP %q", ipFamilyDescription(family), podIP)
@@ -338,21 +338,19 @@ func GetIPForPodByNetworkAndFamily(family IPFamily) (ip string, err error) {
 	)
 }
 
-// GetIPForPodNetworkByFamily returns the pod IP of the requested family on the
-// pod network, which is the interface that holds POD_IP. It does not use the
-// storage network interface. Use it for a client that cannot reach the
-// pod-local storage network, such as an initiator in the host network
-// namespace.
+// GetClusterNetworkIPByFamily returns the pod's IPv4 or IPv6 address on the
+// cluster network, which is the pod network interface that holds POD_IP. It
+// never returns a storage network address, so use it for a client that
+// cannot reach the pod's storage network, such as an iSCSI initiator in the
+// host network namespace.
 //
-// It uses the same pod-network selection as GetIPForPodByNetworkAndFamily when
-// the storage network is absent: if POD_IP is of the requested family, POD_IP
-// is returned in canonical form. Otherwise, the first usable address of the
-// family on the POD_IP interface is returned.
+// POD_IP is returned when it already belongs to the requested family. When it
+// belongs to the other family, as it can in a dual-stack pod, the first usable
+// address of the requested family on the same interface is returned.
 //
 // The family must be IPFamilyIPv4 or IPFamilyIPv6, and POD_IP must be set.
-// IPFamilyUnspecified is rejected: the unspecified pod-network address is
-// POD_IP itself, and a caller without POD_IP usually has its own fallback.
-func GetIPForPodNetworkByFamily(family IPFamily) (string, error) {
+// IPFamilyUnspecified is rejected.
+func GetClusterNetworkIPByFamily(family IPFamily) (string, error) {
 	if family != IPFamilyIPv4 && family != IPFamilyIPv6 {
 		return "", errors.Errorf("invalid explicit IP family %q", family)
 	}

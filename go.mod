@@ -115,6 +115,6 @@ require (
 	sigs.k8s.io/json v0.0.0-20250730193827-2d320260d730 // indirect
 )
 
-replace github.com/longhorn/go-iscsi-helper => github.com/COLDTURNIP/longhorn-go-iscsi-helper v0.0.0-20261209033655-2cb262142799
+replace github.com/longhorn/go-iscsi-helper => github.com/COLDTURNIP/longhorn-go-iscsi-helper v0.0.0-20261210064958-c4edb7fa4293
 
-replace github.com/longhorn/go-common-libs => github.com/COLDTURNIP/longhorn-go-common-libs v0.0.0-20261209033318-ed7c3e895020
+replace github.com/longhorn/go-common-libs => github.com/COLDTURNIP/longhorn-go-common-libs v0.0.0-20261210064500-78505b1cfaa6

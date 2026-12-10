@@ -12,10 +12,10 @@ github.com/Azure/azure-sdk-for-go/sdk/storage/internal v0.1.0 h1:X/bTwe0qpvmvPPu
 github.com/Azure/azure-sdk-for-go/sdk/storage/internal v0.1.0/go.mod h1:+kX7ahyFelQ42F3RScM2CFgHJljp0phc/FieKLYVpFI=
 github.com/AzureAD/microsoft-authentication-library-for-go v1.8.0 h1:Nljr4q1GRA/5vCrMONS+g4u4LRHNgOXVSh3O43J2CnI=
 github.com/AzureAD/microsoft-authentication-library-for-go v1.8.0/go.mod h1:Y33QHnf0FfdVewFFISOGe20mkZbxX4H839o955/PoeI=
-github.com/COLDTURNIP/longhorn-go-common-libs v0.0.0-20261209033318-ed7c3e895020 h1:hblvblf7dZuSz4f0EZieRnrD1VuRBcA2fwgOZ4M8b6M=
-github.com/COLDTURNIP/longhorn-go-common-libs v0.0.0-20261209033318-ed7c3e895020/go.mod h1:qBOb4jVFw+OwVX7crD9N0Aa+iFtrfk+ZaKJyFpe9FNQ=
-github.com/COLDTURNIP/longhorn-go-iscsi-helper v0.0.0-20261209033655-2cb262142799 h1:UN/xYrr0XtGprQYJ5OJD0Zw5yvsYOcXjeg2pwGDKYoU=
-github.com/COLDTURNIP/longhorn-go-iscsi-helper v0.0.0-20261209033655-2cb262142799/go.mod h1:8TXv4yBNNX6ANYMBq2DwyUCupTgKOEZSjI2smO1FSgg=
+github.com/COLDTURNIP/longhorn-go-common-libs v0.0.0-20261210064500-78505b1cfaa6 h1:hQ6hPCZYPptyId+Ytto4Sm0uhYBrvb6YTUczOHv29b8=
+github.com/COLDTURNIP/longhorn-go-common-libs v0.0.0-20261210064500-78505b1cfaa6/go.mod h1:qBOb4jVFw+OwVX7crD9N0Aa+iFtrfk+ZaKJyFpe9FNQ=
+github.com/COLDTURNIP/longhorn-go-iscsi-helper v0.0.0-20261210064958-c4edb7fa4293 h1:crFJ99S50K/xnUZ4tOBFj2YGeaOqbVSg9ZOYgNaO/Z0=
+github.com/COLDTURNIP/longhorn-go-iscsi-helper v0.0.0-20261210064958-c4edb7fa4293/go.mod h1:gpQtY/fX1Ik88imUb2h3Zqobm8D3rUD+Mbw8VHp5p24=
 github.com/andybalholm/brotli v1.2.2 h1:HzTuoo2ErYQqf5qvcJInB8uvqSVxRttzkFexPWtnceM=
 github.com/andybalholm/brotli v1.2.2/go.mod h1:rzTDkvFWvIrjDXZHkuS16NPggd91W3kUSvPlQ1pLaKY=
 github.com/apache/arrow-go/v18 v18.7.0 h1:Vw/i+cJyebUofT7JlqFpe65LrmwxULn166jjwStM4HY=
