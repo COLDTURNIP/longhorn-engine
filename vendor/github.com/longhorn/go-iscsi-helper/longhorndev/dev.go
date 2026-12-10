@@ -11,6 +11,8 @@ import (
 	"github.com/cockroachdb/errors"
 	"github.com/sirupsen/logrus"
 
+	lhnet "github.com/longhorn/go-common-libs/net"
+
 	"github.com/longhorn/go-iscsi-helper/iscsidev"
 	"github.com/longhorn/go-iscsi-helper/types"
 	"github.com/longhorn/go-iscsi-helper/util"
@@ -68,12 +70,17 @@ func (ldc *LonghornDeviceCreator) NewDevice(name string, size int64, frontend st
 	return ldc.NewDeviceWithOptions(name, size, frontend, scsiTimeout, iscsiAbortTimeout, iscsiTargetRequestTimeout, iscsidev.DeviceOptions{})
 }
 
-// NewDeviceWithOptions preserves NewDevice's defaults while allowing explicit
-// IP-family selection. DeviceCreator and existing callers remain unchanged.
+// NewDeviceWithOptions is NewDevice with an explicit attachment policy, such
+// as the IP family of the frontend portal.
 func (ldc *LonghornDeviceCreator) NewDeviceWithOptions(name string, size int64, frontend string, scsiTimeout, iscsiAbortTimeout, iscsiTargetRequestTimeout int64, options iscsidev.DeviceOptions) (DeviceService, error) {
 	if name == "" || size == 0 {
 		return nil, fmt.Errorf("invalid parameter for creating Longhorn device")
 	}
+	family, err := lhnet.ParseIPFamily(string(options.IPFamily))
+	if err != nil {
+		return nil, err
+	}
+	options.IPFamily = family
 	dev := &LonghornDevice{
 		RWMutex:                   &sync.RWMutex{},
 		name:                      name,

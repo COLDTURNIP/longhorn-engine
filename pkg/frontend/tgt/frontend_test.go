@@ -13,10 +13,12 @@ import (
 	"github.com/longhorn/longhorn-engine/pkg/types"
 )
 
-func TestTgtIPFamilyDeviceOptions(t *testing.T) {
+// TestNew checks that the tgt frontend keeps the IP family and gives it to the
+// device that Init and Upgrade create.
+func TestNew(t *testing.T) {
 	for _, family := range []lhnet.IPFamily{lhnet.IPFamilyUnspecified, lhnet.IPFamilyIPv4, lhnet.IPFamilyIPv6} {
 		for _, frontend := range []string{types.EngineFrontendBlockDev, types.EngineFrontendISCSI} {
-			service := NewWithIPFamily(frontend, 60*time.Second, 15*time.Second, 542*time.Second, family)
+			service := New(frontend, 60*time.Second, 15*time.Second, 542*time.Second, family)
 			target := service.(*Tgt)
 			if target.deviceOptions.IPFamily != family {
 				t.Fatalf("tgt family = %q, want %q", target.deviceOptions.IPFamily, family)
@@ -31,9 +33,6 @@ func TestTgtIPFamilyDeviceOptions(t *testing.T) {
 			want, err := creator.NewDeviceWithOptions("volume", 4096, frontend, 60, 15, 542, iscsidev.DeviceOptions{IPFamily: family})
 			if err != nil || !reflect.DeepEqual(dev, want) {
 				t.Fatalf("tgt lost helper device options for %q: %v", family, err)
-			}
-			if family == lhnet.IPFamilyUnspecified && !reflect.DeepEqual(service, New(frontend, 60*time.Second, 15*time.Second, 542*time.Second)) {
-				t.Fatal("default tgt constructor changed")
 			}
 		}
 	}

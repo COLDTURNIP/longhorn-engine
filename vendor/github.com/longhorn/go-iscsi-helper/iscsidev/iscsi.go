@@ -65,7 +65,14 @@ func NewDevice(name, backingFile, bsType, bsOpts string, scsiTimeout, iscsiAbort
 }
 
 // NewDeviceWithOptions creates a device with an explicit attachment policy.
+// It rejects an invalid IP family.
 func NewDeviceWithOptions(name, backingFile, bsType, bsOpts string, scsiTimeout, iscsiAbortTimeout int64, options DeviceOptions) (*Device, error) {
+	family, err := lhnet.ParseIPFamily(string(options.IPFamily))
+	if err != nil {
+		return nil, err
+	}
+	options.IPFamily = family
+
 	namespaces := []lhtypes.Namespace{lhtypes.NamespaceMnt, lhtypes.NamespaceNet}
 	nsexec, err := lhns.NewNamespaceExecutor(util.ISCSIdProcess, lhtypes.HostProcDirectory, namespaces)
 	if err != nil {
@@ -164,11 +171,7 @@ func (dev *Device) StartInitator() error {
 	}
 	defer lock.Unlock()
 
-	if err := dev.startInitiatorNoLock(); err != nil {
-		return err
-	}
-
-	localIP, err := util.GetIPToHostByFamily(dev.options.IPFamily)
+	localIP, err := dev.startInitiatorNoLock()
 	if err != nil {
 		return err
 	}
@@ -183,15 +186,16 @@ func (dev *Device) StartInitator() error {
 }
 
 // startInitiatorNoLock requires LockFile to keep discovery, configuration, and
-// login serialized with other initiator operations on the node.
-func (dev *Device) startInitiatorNoLock() error {
+// login serialized with other initiator operations on the node. It returns the
+// local IP of the portal that it logged in to.
+func (dev *Device) startInitiatorNoLock() (string, error) {
 	if err := iscsi.CheckForInitiatorExistence(dev.nsexec); err != nil {
-		return err
+		return "", err
 	}
 
 	localIP, err := util.GetIPToHostByFamily(dev.options.IPFamily)
 	if err != nil {
-		return err
+		return "", err
 	}
 
 	// Setup initiator
@@ -214,9 +218,12 @@ func (dev *Device) startInitiatorNoLock() error {
 		time.Sleep(RetryIntervalSCSI)
 	}
 	if err := iscsi.UpdateIscsiDeviceAbortTimeout(dev.Target, dev.IscsiAbortTimeout, dev.nsexec); err != nil {
-		return err
+		return "", err
 	}
-	return iscsi.LoginTarget(localIP, dev.Target, dev.nsexec)
+	if err := iscsi.LoginTarget(localIP, dev.Target, dev.nsexec); err != nil {
+		return "", err
+	}
+	return localIP, nil
 }
 
 // ReloadInitiator does nothing for the iSCSI initiator/target except for

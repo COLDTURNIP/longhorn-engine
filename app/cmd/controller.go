@@ -204,7 +204,7 @@ func startController(c *cli.Command) error {
 
 	var frontend types.Frontend
 	if frontendName != "" {
-		f, err := controller.NewFrontendWithIPFamily(frontendName, iscsiTargetRequestTimeout, ipFamily)
+		f, err := controller.NewFrontend(frontendName, iscsiTargetRequestTimeout, ipFamily)
 		if err != nil {
 			return errors.Wrapf(err, "failed to find frontend: %s", frontendName)
 		}
@@ -221,7 +221,7 @@ func startController(c *cli.Command) error {
 
 	logrus.Infof("Creating volume %v controller with iSCSI target request timeout %v and engine to replica(s) timeout %v",
 		volumeName, iscsiTargetRequestTimeout, engineReplicaTimeoutShort)
-	control := controller.NewControllerWithIPFamily(volumeName, dynamic.New(factories), frontend, isUpgrade, disableRevCounter,
+	control := controller.NewController(volumeName, dynamic.New(factories), frontend, isUpgrade, disableRevCounter,
 		salvageRequested, unmapMarkSnapChainRemoved, iscsiTargetRequestTimeout, engineReplicaTimeoutShort,
 		engineReplicaTimeoutLong, types.DataServerProtocol(dataServerProtocol), fileSyncHTTPClientTimeout,
 		snapshotMaxCount, snapshotMaxSize, rebuildSyncConcurrentLimit, ipFamily)

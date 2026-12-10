@@ -35,12 +35,9 @@ type Tgt struct {
 	deviceOptions             iscsidev.DeviceOptions
 }
 
-func New(frontendName string, scsiTimeout, iscsiAbortTimeout, iscsiTargetRequestTimeout time.Duration) types.Frontend {
-	return NewWithIPFamily(frontendName, scsiTimeout, iscsiAbortTimeout, iscsiTargetRequestTimeout, lhnet.IPFamilyUnspecified)
-}
-
-// NewWithIPFamily applies the family to device creation on both init and upgrade.
-func NewWithIPFamily(frontendName string, scsiTimeout, iscsiAbortTimeout, iscsiTargetRequestTimeout time.Duration, family lhnet.IPFamily) types.Frontend {
+// New creates the tgt frontend. Init and Upgrade use the family for the new
+// device.
+func New(frontendName string, scsiTimeout, iscsiAbortTimeout, iscsiTargetRequestTimeout time.Duration, family lhnet.IPFamily) types.Frontend {
 	s := socket.New()
 	t := &Tgt{
 		s:                         s,

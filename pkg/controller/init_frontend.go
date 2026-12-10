@@ -28,22 +28,19 @@ const (
 	additionalBufferTimeout = 30 * time.Second
 )
 
-func NewFrontend(frontendType string, iscsiTargetRequestTimeout time.Duration) (types.Frontend, error) {
-	return NewFrontendWithIPFamily(frontendType, iscsiTargetRequestTimeout, lhnet.IPFamilyUnspecified)
-}
-
-// NewFrontendWithIPFamily configures new tgt attachments. Other frontends do
-// not use an iSCSI portal and ignore the family.
-func NewFrontendWithIPFamily(frontendType string, iscsiTargetRequestTimeout time.Duration, family lhnet.IPFamily) (types.Frontend, error) {
+// NewFrontend creates the frontend. The family sets the IP family of the
+// portal that a new tgt-blockdev iSCSI login uses. Other frontends ignore the
+// family.
+func NewFrontend(frontendType string, iscsiTargetRequestTimeout time.Duration, family lhnet.IPFamily) (types.Frontend, error) {
 	switch frontendType {
 	case "rest":
 		return rest.New(), nil
 	case "socket":
 		return socket.New(), nil
 	case devtypes.FrontendTGTBlockDev:
-		return tgt.NewWithIPFamily(devtypes.FrontendTGTBlockDev, defaultScsiTimeout, defaultIscsiAbortTimeout, iscsiTargetRequestTimeout, family), nil
+		return tgt.New(devtypes.FrontendTGTBlockDev, defaultScsiTimeout, defaultIscsiAbortTimeout, iscsiTargetRequestTimeout, family), nil
 	case devtypes.FrontendTGTISCSI:
-		return tgt.NewWithIPFamily(devtypes.FrontendTGTISCSI, defaultScsiTimeout, defaultIscsiAbortTimeout, iscsiTargetRequestTimeout, family), nil
+		return tgt.New(devtypes.FrontendTGTISCSI, defaultScsiTimeout, defaultIscsiAbortTimeout, iscsiTargetRequestTimeout, family), nil
 	default:
 		return nil, fmt.Errorf("unsupported frontend type: %v", frontendType)
 	}

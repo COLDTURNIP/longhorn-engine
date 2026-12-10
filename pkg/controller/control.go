@@ -91,19 +91,9 @@ const (
 	lastModifyCheckPeriod = 5 * time.Second
 )
 
+// NewController creates the controller. The controller keeps the family and
+// uses it when StartFrontend creates the frontend again.
 func NewController(name string, factory types.BackendFactory, frontend types.Frontend, isUpgrade, disableRevCounter,
-	salvageRequested, unmapMarkSnapChainRemoved bool, iscsiTargetRequestTimeout, engineReplicaTimeoutShort,
-	engineReplicaTimeoutLong time.Duration, dataServerProtocol types.DataServerProtocol, fileSyncHTTPClientTimeout,
-	snapshotMaxCount int, snapshotMaxSize int64, rebuildSyncConcurrentLimit int) *Controller {
-	return NewControllerWithIPFamily(name, factory, frontend, isUpgrade, disableRevCounter,
-		salvageRequested, unmapMarkSnapChainRemoved, iscsiTargetRequestTimeout, engineReplicaTimeoutShort,
-		engineReplicaTimeoutLong, dataServerProtocol, fileSyncHTTPClientTimeout,
-		snapshotMaxCount, snapshotMaxSize, rebuildSyncConcurrentLimit, lhnet.IPFamilyUnspecified)
-}
-
-// NewControllerWithIPFamily retains the family for frontend re-creation as well
-// as startup, including live upgrade. NewController keeps its original signature.
-func NewControllerWithIPFamily(name string, factory types.BackendFactory, frontend types.Frontend, isUpgrade, disableRevCounter,
 	salvageRequested, unmapMarkSnapChainRemoved bool, iscsiTargetRequestTimeout, engineReplicaTimeoutShort,
 	engineReplicaTimeoutLong time.Duration, dataServerProtocol types.DataServerProtocol, fileSyncHTTPClientTimeout,
 	snapshotMaxCount int, snapshotMaxSize int64, rebuildSyncConcurrentLimit int, family lhnet.IPFamily) *Controller {
@@ -696,7 +686,7 @@ func (c *Controller) StartFrontend(frontend string) (err error) {
 		}
 	}
 
-	f, err := NewFrontendWithIPFamily(frontend, c.iscsiTargetRequestTimeout, c.ipFamily)
+	f, err := NewFrontend(frontend, c.iscsiTargetRequestTimeout, c.ipFamily)
 	if err != nil {
 		return errors.Wrapf(err, "failed to find frontend: %s", frontend)
 	}

@@ -17,7 +17,9 @@ import (
 	"github.com/longhorn/longhorn-engine/pkg/types"
 )
 
-func TestControllerIPFamilyFlag(t *testing.T) {
+// TestControllerCmd checks the --ip-family flag of the controller command, on
+// startup and on live upgrade.
+func TestControllerCmd(t *testing.T) {
 	tests := []struct {
 		name string
 		args []string
@@ -50,8 +52,8 @@ func TestControllerIPFamilyFlag(t *testing.T) {
 						t.Fatalf("family/upgrade = %q/%v, want %q/%v", family, c.Bool("upgrade"), tt.want, upgrade)
 					}
 					timeout := 542 * time.Second
-					frontend, err := controller.NewFrontendWithIPFamily(types.EngineFrontendBlockDev, timeout, family)
-					want := tgt.NewWithIPFamily(types.EngineFrontendBlockDev, 60*time.Second, 15*time.Second, timeout, tt.want)
+					frontend, err := controller.NewFrontend(types.EngineFrontendBlockDev, timeout, family)
+					want := tgt.New(types.EngineFrontendBlockDev, 60*time.Second, 15*time.Second, timeout, tt.want)
 					if err != nil || !reflect.DeepEqual(frontend, want) {
 						t.Fatalf("parsed family not propagated to frontend: %v", err)
 					}
