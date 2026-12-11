@@ -14,8 +14,8 @@ github.com/AzureAD/microsoft-authentication-library-for-go v1.8.0 h1:Nljr4q1GRA/
 github.com/AzureAD/microsoft-authentication-library-for-go v1.8.0/go.mod h1:Y33QHnf0FfdVewFFISOGe20mkZbxX4H839o955/PoeI=
 github.com/COLDTURNIP/longhorn-go-common-libs v0.0.0-20261210071359-64fa03ef2905 h1:JuSMit2BUIPOdZY9ZOjw/WmIFhhqAF//wDqitH4GxtI=
 github.com/COLDTURNIP/longhorn-go-common-libs v0.0.0-20261210071359-64fa03ef2905/go.mod h1:qBOb4jVFw+OwVX7crD9N0Aa+iFtrfk+ZaKJyFpe9FNQ=
-github.com/COLDTURNIP/longhorn-go-iscsi-helper v0.0.0-20261211023738-6dd16403537c h1:ZbJ4bVZkpGUgcY5IVsCEEyotamt7pAcfvkYejUiE2bw=
-github.com/COLDTURNIP/longhorn-go-iscsi-helper v0.0.0-20261211023738-6dd16403537c/go.mod h1:noQMnG0cV+hHyfyz/hjSjta8TulNgnXnyHGo6Aeeojo=
+github.com/COLDTURNIP/longhorn-go-iscsi-helper v0.0.0-20261211061010-cf39c9b8fbed h1:RqQKxbx6dZ6hdcuHiJbme1ommtcKd6vXgg5/Lfc2Nzw=
+github.com/COLDTURNIP/longhorn-go-iscsi-helper v0.0.0-20261211061010-cf39c9b8fbed/go.mod h1:noQMnG0cV+hHyfyz/hjSjta8TulNgnXnyHGo6Aeeojo=
 github.com/andybalholm/brotli v1.2.2 h1:HzTuoo2ErYQqf5qvcJInB8uvqSVxRttzkFexPWtnceM=
 github.com/andybalholm/brotli v1.2.2/go.mod h1:rzTDkvFWvIrjDXZHkuS16NPggd91W3kUSvPlQ1pLaKY=
 github.com/apache/arrow-go/v18 v18.7.0 h1:Vw/i+cJyebUofT7JlqFpe65LrmwxULn166jjwStM4HY=

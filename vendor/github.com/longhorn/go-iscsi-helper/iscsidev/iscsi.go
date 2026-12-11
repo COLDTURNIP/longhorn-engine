@@ -302,8 +302,8 @@ func (dev *Device) RefreshInitiator() error {
 	return iscsi.RescanTarget(ip, dev.Target, dev.nsexec)
 }
 
-// getInitiatorIP preserves the portal of an attached volume on reload/rescan.
-// When the session portal cannot be determined, warn and use the pod IP.
+// getInitiatorIP returns the portal IP the attached volume already uses, or a
+// new one if that cannot be found.
 func (dev *Device) getInitiatorIP() (string, error) {
 	sessionPortalIP := func(target string) (string, error) {
 		return iscsi.GetTargetSessionIP(target, dev.nsexec)
