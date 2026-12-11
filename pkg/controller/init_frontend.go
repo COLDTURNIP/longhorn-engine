@@ -59,9 +59,9 @@ func DetermineIscsiTargetRequestTimeout(engineReplicaTimeoutLong time.Duration) 
 	// https://github.com/longhorn/longhorn/issues/8572#issuecomment-3226825317
 	// The formula is derived from:
 	// ```
-	// queue_depth * (2 * engine-replica-timeout) + additional buffer timeout
+	// queue_depth × (2 × engine-replica-timeout) + additional buffer timeout
 	// ```
-	// 2 * engine-replica-timeout is engineReplicaTimeoutLong
+	// 2 × engine-replica-timeout is engineReplicaTimeoutLong
 	// queue_depth is SCSI queue depth, which is 32 by default
 	return engineReplicaTimeoutLong*defaultScsiQueueDepth + additionalBufferTimeout
 }

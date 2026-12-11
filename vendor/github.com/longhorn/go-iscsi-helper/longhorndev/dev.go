@@ -66,12 +66,15 @@ type DeviceCreator interface {
 
 type LonghornDeviceCreator struct{}
 
+// NewDevice creates a Longhorn device with no IP family preference.
+//
+// Deprecated: use NewDeviceWithOptions.
 func (ldc *LonghornDeviceCreator) NewDevice(name string, size int64, frontend string, scsiTimeout, iscsiAbortTimeout, iscsiTargetRequestTimeout int64) (DeviceService, error) {
 	return ldc.NewDeviceWithOptions(name, size, frontend, scsiTimeout, iscsiAbortTimeout, iscsiTargetRequestTimeout, iscsidev.DeviceOptions{})
 }
 
-// NewDeviceWithOptions is NewDevice with an explicit attachment policy, such
-// as the IP family of the frontend portal.
+// NewDeviceWithOptions is NewDevice with extra options, such as the IP family
+// of the iSCSI portal.
 func (ldc *LonghornDeviceCreator) NewDeviceWithOptions(name string, size int64, frontend string, scsiTimeout, iscsiAbortTimeout, iscsiTargetRequestTimeout int64, options iscsidev.DeviceOptions) (DeviceService, error) {
 	if name == "" || size == 0 {
 		return nil, fmt.Errorf("invalid parameter for creating Longhorn device")

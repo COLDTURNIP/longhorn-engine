@@ -7,47 +7,54 @@ import (
 
 	lhnet "github.com/longhorn/go-common-libs/net"
 
+	"github.com/longhorn/longhorn-engine/pkg/frontend/rest"
+	"github.com/longhorn/longhorn-engine/pkg/frontend/socket"
 	"github.com/longhorn/longhorn-engine/pkg/frontend/tgt"
 	"github.com/longhorn/longhorn-engine/pkg/types"
 )
 
 func TestNewFrontend(t *testing.T) {
-	families := []lhnet.IPFamily{lhnet.IPFamilyUnspecified, lhnet.IPFamilyIPv4, lhnet.IPFamilyIPv6}
+	timeout := 542 * time.Second
+	tgtFrontend := func(name string, family lhnet.IPFamily) types.Frontend {
+		return tgt.New(name, defaultScsiTimeout, defaultIscsiAbortTimeout, timeout, family)
+	}
 
-	t.Run("tgt frontends keep the family", func(t *testing.T) {
-		timeout := 542 * time.Second
-		for _, family := range families {
-			for _, name := range []string{types.EngineFrontendBlockDev, types.EngineFrontendISCSI} {
-				got, err := NewFrontend(name, timeout, family)
-				if err != nil {
-					t.Fatal(err)
+	tests := []struct {
+		name     string
+		frontend string
+		family   lhnet.IPFamily
+		want     types.Frontend
+		wantErr  bool
+	}{
+		{name: "tgt-blockdev unspecified", frontend: types.EngineFrontendBlockDev, family: lhnet.IPFamilyUnspecified, want: tgtFrontend(types.EngineFrontendBlockDev, lhnet.IPFamilyUnspecified)},
+		{name: "tgt-blockdev ipv4", frontend: types.EngineFrontendBlockDev, family: lhnet.IPFamilyIPv4, want: tgtFrontend(types.EngineFrontendBlockDev, lhnet.IPFamilyIPv4)},
+		{name: "tgt-blockdev ipv6", frontend: types.EngineFrontendBlockDev, family: lhnet.IPFamilyIPv6, want: tgtFrontend(types.EngineFrontendBlockDev, lhnet.IPFamilyIPv6)},
+		{name: "tgt-iscsi unspecified", frontend: types.EngineFrontendISCSI, family: lhnet.IPFamilyUnspecified, want: tgtFrontend(types.EngineFrontendISCSI, lhnet.IPFamilyUnspecified)},
+		{name: "tgt-iscsi ipv4", frontend: types.EngineFrontendISCSI, family: lhnet.IPFamilyIPv4, want: tgtFrontend(types.EngineFrontendISCSI, lhnet.IPFamilyIPv4)},
+		{name: "tgt-iscsi ipv6", frontend: types.EngineFrontendISCSI, family: lhnet.IPFamilyIPv6, want: tgtFrontend(types.EngineFrontendISCSI, lhnet.IPFamilyIPv6)},
+		{name: "rest unspecified", frontend: "rest", family: lhnet.IPFamilyUnspecified, want: rest.New()},
+		{name: "rest ignores ipv4", frontend: "rest", family: lhnet.IPFamilyIPv4, want: rest.New()},
+		{name: "rest ignores ipv6", frontend: "rest", family: lhnet.IPFamilyIPv6, want: rest.New()},
+		{name: "socket unspecified", frontend: "socket", family: lhnet.IPFamilyUnspecified, want: socket.New()},
+		{name: "socket ignores ipv4", frontend: "socket", family: lhnet.IPFamilyIPv4, want: socket.New()},
+		{name: "socket ignores ipv6", frontend: "socket", family: lhnet.IPFamilyIPv6, want: socket.New()},
+		{name: "unsupported frontend", frontend: "invalid", family: lhnet.IPFamilyIPv6, wantErr: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := NewFrontend(tt.frontend, timeout, tt.family)
+			if tt.wantErr {
+				if err == nil {
+					t.Fatalf("frontend %q accepted, want an error", tt.frontend)
 				}
-				want := tgt.New(name, defaultScsiTimeout, defaultIscsiAbortTimeout, timeout, family)
-				if !reflect.DeepEqual(got, want) {
-					t.Fatalf("%s frontend lost family %q", name, family)
-				}
+				return
 			}
-		}
-	})
-
-	t.Run("other frontends ignore the family", func(t *testing.T) {
-		for _, name := range []string{"rest", "socket"} {
-			want, err := NewFrontend(name, time.Second, lhnet.IPFamilyUnspecified)
 			if err != nil {
 				t.Fatal(err)
 			}
-			for _, family := range families[1:] {
-				got, err := NewFrontend(name, time.Second, family)
-				if err != nil || !reflect.DeepEqual(got, want) {
-					t.Fatalf("%s frontend changed for family %q: %v", name, family, err)
-				}
+			if !reflect.DeepEqual(got, tt.want) {
+				t.Fatalf("NewFrontend(%q, %q) = %#v, want %#v", tt.frontend, tt.family, got, tt.want)
 			}
-		}
-	})
-
-	t.Run("unsupported frontend", func(t *testing.T) {
-		if _, err := NewFrontend("invalid", time.Second, lhnet.IPFamilyIPv6); err == nil {
-			t.Fatal("unsupported frontend accepted")
-		}
-	})
+		})
+	}
 }

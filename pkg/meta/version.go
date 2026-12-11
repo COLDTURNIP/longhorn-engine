@@ -2,7 +2,7 @@ package meta
 
 const (
 	// CLIAPIVersion used to communicate with user e.g. longhorn-manager
-	// Version 13 adds controller --ip-family for explicit V1 frontend selection.
+	// Version 13 adds the controller flag --ip-family.
 	CLIAPIVersion = 13
 	// CLIAPIMinVersion is the minimum CLI API version that the engine supports. If the CLI API version of the client is lower than this, the engine will can not be used.
 	// such as longhorn-manager, CLIAPIVersion 8 is introduced at 1.5.0, and CLIAPIMinVersion 8 is introduced at 1.6.0,
