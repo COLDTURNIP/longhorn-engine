@@ -234,16 +234,16 @@ func getIPForPod(family IPFamily, podIP string,
 	}
 
 	storageAddrs, storageErr := interfaceAddrs(StorageNetworkInterface)
-	if storageErr == nil {
-		if ip := getLocalIPFromAddrsByFamily(storageAddrs, family); ip != "" {
-			return ip, nil
+	if storageErr != nil {
+		if !errors.Is(storageErr, errInterfaceNotFound) {
+			return "", storageErr
 		}
-	} else if !errors.Is(storageErr, errInterfaceNotFound) {
-		return "", storageErr
-	} else {
 		logrus.WithError(storageErr).Tracef("Failed to get IP from %v interface, fallback to use the default pod IP %v",
 			StorageNetworkInterface, podIP)
 		return getIPForPodNetwork(family, podIP, interfaceAddrs, interfaceNameByIP)
+	}
+	if ip := getLocalIPFromAddrsByFamily(storageAddrs, family); ip != "" {
+		return ip, nil
 	}
 
 	return "", fmt.Errorf("no usable %s address found on storage network interface %s", ipFamilyDescription(family), StorageNetworkInterface)
@@ -355,9 +355,6 @@ func GetClusterNetworkIPByFamily(family IPFamily) (string, error) {
 		return "", errors.Errorf("invalid explicit IP family %q", family)
 	}
 	podIP := os.Getenv(EnvPodIP)
-	if podIP == "" {
-		return "", errors.Errorf("cannot select %s address without %s", family, EnvPodIP)
-	}
 	return getIPForPodNetwork(family, podIP, getInterfaceAddrs, getInterfaceNameByIP)
 }
 
